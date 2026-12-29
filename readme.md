@@ -1,4 +1,4 @@
-# 📅 SlotWise: GA-Based Interview Timetable Generator
+# 📅 SlotWise: GA-Based Interview Scheduler
 
 > **Course:** Fundamentals of Soft Computing Lab (`26B16CS311`)  
 > **Institution:** Jaypee Institute of Information Technology (JIIT), Noida  
@@ -74,14 +74,18 @@ $$F(x) = 1000 \cdot H(x) + 20 \cdot P_1(x) + 10 \cdot P_2(x) + 5 \cdot P_3(x) + 
 
 ```text
 slotwise/
-├── flask_main_app.py          # Flask web server & API routes
-├── ga_solver.py               # Genetic Algorithm optimization engine
-├── sample_data_generator.py   # Script to generate sample recruitment datasets
-├── sample_recruitment_data.xlsx
-├── requirements.txt           # Python dependency specifications
-├── readme.md                  # Project documentation
-└── templates/
-    └── index.html             # Bauhaus UI frontend template
+├── app.py                          # Flask web server & API routes
+├── scheduler/
+│   ├── __init__.py
+│   └── ga_solver.py                # Genetic Algorithm optimization engine
+├── scripts/
+│   └── generate_sample_data.py     # Generates sample recruitment datasets
+├── data/
+│   └── sample_recruitment_data.xlsx
+├── templates/
+│   └── index.html                  # Bauhaus UI frontend template
+├── requirements.txt
+└── readme.md
 ```
 
 ---
@@ -94,8 +98,8 @@ slotwise/
 
 ### 1. Clone the repository & set up environment
 ```bash
-git clone https://github.com/PushkarAgrawal17/slotwise.git
-cd slotwise
+git clone https://github.com/PushkarAgrawal17/SlotWise-GA-Based-Interview-Scheduler.git
+cd SlotWise-GA-Based-Interview-Scheduler
 
 # Create virtual environment
 python3 -m venv venv
@@ -115,12 +119,12 @@ pip install -r requirements.txt
 
 ### 3. Generate Sample Data (Optional)
 ```bash
-python3 sample_data_generator.py
+python3 scripts/generate_sample_data.py
 ```
 
 ### 4. Run the Flask Web Application
 ```bash
-python3 flask_main_app.py
+python3 app.py
 ```
 
 Open your web browser and navigate to:

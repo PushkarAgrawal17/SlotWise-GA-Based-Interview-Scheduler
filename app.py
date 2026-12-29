@@ -2,7 +2,7 @@ import io
 import json
 from flask import Flask, render_template, request, jsonify, send_file
 import pandas as pd
-from ga_solver import GeneticAlgorithmSolver
+from scheduler.ga_solver import GeneticAlgorithmSolver
 
 app = Flask(__name__)
 

@@ -1,5 +1,8 @@
 import pandas as pd
 import random
+from pathlib import Path
+
+OUTPUT_PATH = Path(__file__).resolve().parent.parent / 'data' / 'sample_recruitment_data.xlsx'
 
 def generate_excel_files():
     domains = ['Management', 'PR', 'Creative Management', 'Creative Digital']
@@ -34,11 +37,11 @@ def generate_excel_files():
     df_volunteers = pd.DataFrame(volunteers_data)
     df_interviewers = pd.DataFrame(interviewers_data)
 
-    with pd.ExcelWriter('sample_recruitment_data.xlsx', engine='openpyxl') as writer:
+    with pd.ExcelWriter(OUTPUT_PATH, engine='openpyxl') as writer:
         df_volunteers.to_excel(writer, sheet_name='Volunteers', index=False)
         df_interviewers.to_excel(writer, sheet_name='Panelists', index=False)
 
-    print("Successfully generated 'sample_recruitment_data.xlsx'!")
+    print(f"Successfully generated '{OUTPUT_PATH}'!")
 
 if __name__ == '__main__':
     generate_excel_files()
