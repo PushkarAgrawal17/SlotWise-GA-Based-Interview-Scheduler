@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Kept local: drafts, third-party papers and report pending corrections
+academic_report_prompt.md
+project_walkthrough_dry_run.md
+docs/
