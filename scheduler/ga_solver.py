@@ -104,8 +104,7 @@ class GeneticAlgorithmSolver:
                 chromo.append({
                     **task,
                     'slot': random.randint(1, self.total_slots),
-                    'interviewer_id': picked_int['id'],
-                    'room': random.randint(1, self.rooms)
+                    'interviewer_id': picked_int['id']
                 })
             population.append({'chromosome': chromo, 'fitness': self._evaluate_fitness(chromo)})
 
@@ -123,12 +122,19 @@ class GeneticAlgorithmSolver:
             while len(next_pop) < self.pop_size:
                 # Tournament Selection (k=3)
                 p1 = min(random.sample(population, 3), key=lambda x: x['fitness']['total_F'])
+                p2 = min(random.sample(population, 3), key=lambda x: x['fitness']['total_F'])
+
+                # Student-Block Crossover: each volunteer's interviews are inherited
+                # together from one parent, so a clash-free personal timetable survives
+                from_p1 = {v['id']: random.random() < 0.5 for v in self.volunteers}
+                mixed = [a if from_p1[a['volunteer_id']] else b
+                         for a, b in zip(p1['chromosome'], p2['chromosome'])]
                 
                 # Mutation (Student-aware slot/interviewer adjustment)
                 child_chromo = []
-                for gene in p1['chromosome']:
+                for gene in mixed:
                     new_gene = dict(gene)
-                    if random.random() < 0.15:
+                    if random.random() < 0.02:
                         domain_ints = [i for i in self.interviewers if i['domain'] == gene['domain']]
                         picked_int = random.choice(domain_ints) if domain_ints else None
                         new_gene['slot'] = random.randint(1, self.total_slots)
@@ -159,7 +165,12 @@ class GeneticAlgorithmSolver:
 
         # Enrich best chromosome with human-readable attributes
         final_schedule = []
+        rooms_used = {}  # slot -> number of rooms already handed out
         for g in best_ever['chromosome']:
+            # Rooms are interchangeable, so assign them in order within each slot.
+            # This makes it impossible for two interviews to share a room.
+            rooms_used[g['slot']] = rooms_used.get(g['slot'], 0) + 1
+            room = rooms_used[g['slot']] if rooms_used[g['slot']] <= self.rooms else 'Unassigned'
             interviewer = next((i for i in self.interviewers if i['id'] == g['interviewer_id']), None)
             day = math.ceil(g['slot'] / self.slots_per_day)
             slot_in_day = ((g['slot'] - 1) % self.slots_per_day) + 1
@@ -175,7 +186,7 @@ class GeneticAlgorithmSolver:
                 'day': day,
                 'slot_in_day': slot_in_day,
                 'time_str': f"{9 + slot_in_day}:00 - {10 + slot_in_day}:00",
-                'room': g['room']
+                'room': room
             })
 
         return {

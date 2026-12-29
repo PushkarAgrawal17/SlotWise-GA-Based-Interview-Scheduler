@@ -7,7 +7,7 @@
 
 ---
 
-> **Status: work in progress.** The current solver uses tournament selection, elitism and mutation, and scores hard clashes (except room double-booking) plus workload balance. Student-block crossover and penalties P1, P2, P3 and P5 are planned, not yet implemented.
+> **Status: work in progress.** The current solver uses tournament selection, student-block crossover, elitism and mutation, and scores hard clashes plus workload balance. Rooms are assigned after scheduling, so they cannot be double-booked. Penalties P1, P2, P3 and P5 are planned, not yet implemented.
 
 ## 📌 Project Overview
 
