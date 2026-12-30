@@ -7,8 +7,6 @@
 
 ---
 
-> **Status: work in progress.** The current solver uses tournament selection, student-block crossover, elitism and mutation, and scores hard clashes and soft penalties P1–P5 (P4 uses the max–min workload gap). Rooms are assigned after scheduling, so they cannot be double-booked.
-
 ## 📌 Project Overview
 
 **SlotWise** is an automated, soft-computing-driven interview timetabling application designed to solve student-society recruitment scheduling bottlenecks. 
@@ -30,7 +28,7 @@ This project models interview timetabling as an **NP-hard constrained combinator
 
 ---
 
-## 🔬 Mathematical Model & GA Formulation (Target Design)
+## 🔬 Mathematical Model & GA Formulation
 
 The objective is to minimize a weighted penalty fitness function $F(x)$ combining **4 Hard Rules** (zero violations required for feasibility) and **5 Soft Human Preferences**:
 
@@ -44,19 +42,32 @@ $$F(x) = 1000 \cdot H(x) + 20 \cdot P_1(x) + 10 \cdot P_2(x) + 5 \cdot P_3(x) + 
 
 ### 🎯 Soft Penalties $P_1 \dots P_5$ (Human Factors)
 - **$P_1$ (Interviewer Fatigue, Weight = 20):** Penalizes > 3 consecutive back-to-back interviews.
-- **$P_2$ (Student Gap, Weight = 10):** Prevents back-to-back slots for multi-domain applicants.
-- **$P_3$ (Compact Day, Weight = 5):** Minimizes idle empty slots between an interviewer’s first and last slot of the day.
-- **$P_4$ (Workload Balance, Weight = 100):** Minimizes variance between maximum and minimum assigned interviews among interviewers of the same domain.
+- **$P_2$ (Student Gap, Weight = 10):** Penalizes a student's interviews in adjacent slots.
+- **$P_3$ (Compact Day, Weight = 5):** Penalizes more than one free slot between a student's interviews on the same day.
+- **$P_4$ (Workload Balance, Weight = 100):** The gap between the most and fewest interviews among panelists of the same domain.
 - **$P_5$ (Multi-Day Student Visits, Weight = 15):** Minimizes calling a student across multiple separate calendar days.
 
 ---
 
 ## 🧬 Genetic Algorithm Design
 
-1. **Chromosome Encoding:** Vector of tuple assignments `(slot_t, interviewer_k)` for each interview task `i`.
-2. **Student-Block Crossover (Probability = 0.7):** Copies all interviews of a selected student as a single unit from Parent A or Parent B to preserve day compacting and gap preferences.
-3. **Smart Mutation (Probability = 0.15):** Reassigns an interview to another valid slot or available domain interviewer.
-4. **Tournament Selection (Size = 3):** Selects parents with elitism (preserving top 4 fittest schedules unchanged across generations).
+1. **Chromosome Encoding:** One `(slot, interviewer)` pair per interview. Rooms are assigned after scheduling, so they cannot be double-booked.
+2. **Student-Block Crossover:** Every child inherits each student's interviews as one block from either parent.
+3. **Mutation (Probability = 0.02 per interview):** Reassigns the slot and domain interviewer.
+4. **Tournament Selection (Size = 3):** Elitism keeps the 4 fittest schedules unchanged.
+
+---
+
+## 📊 Results
+
+30 runs on the built-in demo data (3 days × 6 slots, 4 rooms), compared with a first-free heuristic:
+
+| Lower is better | First-free | GA (mean) |
+| :--- | ---: | ---: |
+| Hard clashes | 0 | 0 |
+| Total penalty | 3170 | 393 |
+
+The GA's total penalty is **87.6% lower**, mostly from fairer panelist workload. It does worse than first-free on long student gaps (P3) and extra days (P5). Reproduce with `python scripts/benchmark.py`.
 
 ---
 
@@ -65,7 +76,7 @@ $$F(x) = 1000 \cdot H(x) + 20 \cdot P_1(x) + 10 \cdot P_2(x) + 5 \cdot P_3(x) + 
 - **Bauhaus Constructivist Interface:** Clean, high-contrast modernist UI built with primary color blocking (`Red #D02020`, `Blue #1040C0`, `Yellow #F0C020`), geometric typography (Google's *Outfit*), and hard 4px offset box shadows.
 - **Capacity Overload Guard:** Dynamic capacity calculator ($\text{Total Required Interviews} / \text{Available Room-Slots}$) with an **Auto-Expand Calendar** feature to scale room/slot limits if load exceeds optimal capacity ($\le 85\%$).
 - **Convergence Graph:** Chart.js graph of the best Fitness Penalty $F(x)$ across generations.
-- **Flexible Data Upload & Synthetic Preloader:** Instant 1-click synthetic dataset generator (45+ students, 12 faculty interviewers) plus custom Excel/CSV file upload support.
+- **Flexible Data Upload:** Built-in demo data (45 students, 12 interviewers) or your own Excel/CSV. Columns: `Volunteer Name`, `Domains` (comma-separated); `Panelist Name`, `Domain`. Uploaded people are treated as available in slots 1–24.
 - **Multi-View Schedule & Excel Export:** Views categorized by *Volunteer Schedule*, *Panelist Roster*, and *Master Matrix View*, complete with downloadable `.xlsx` reports via OpenPyXL.
 
 ---
@@ -79,6 +90,7 @@ slotwise/
 │   ├── __init__.py
 │   └── ga_solver.py                # Genetic Algorithm optimization engine
 ├── scripts/
+│   ├── benchmark.py                # First-free baseline vs GA (30 runs)
 │   └── generate_sample_data.py     # Generates sample recruitment datasets
 ├── data/
 │   └── sample_recruitment_data.xlsx
