@@ -312,7 +312,7 @@
                 results: {},
                 chartObj: null,
 
-                params: { days: 3, slotsPerDay: 4, rooms: 4, popSize: 60, maxGenerations: 300, patience: 80 },
+                params: { days: 3, slotsPerDay: 6, rooms: 4, popSize: 60, maxGenerations: 300, patience: 80 },
 
                 get totalSlots() { return this.params.days * this.params.slotsPerDay; },
                 get totalInterviewsCount() { return this.volunteers.reduce((acc, v) => acc + (v.domains ? v.domains.length : 0), 0); },

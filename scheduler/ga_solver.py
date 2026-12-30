@@ -40,7 +40,7 @@ class GeneticAlgorithmSolver:
                 task_id += 1
 
     def _evaluate_fitness(self, chromosome: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Calculates fitness penalty F(x) = 1000*H(x) + 100*P4 + ..."""
+        """Calculates F(x) = 1000*H + 20*P1 + 10*P2 + 5*P3 + 100*P4 + 15*P5"""
         H1, H2, H3, H4 = 0, 0, 0, 0
         slot_interviewer_map = {}
         slot_volunteer_map = {}
@@ -86,8 +86,41 @@ class GeneticAlgorithmSolver:
             if loads:
                 P4 += (max(loads) - min(loads))
 
-        total_F = (1000 * total_H) + (100 * P4)
-        return {'total_F': total_F, 'H': total_H, 'P4': P4}
+        # Soft penalties P1, P2, P3, P5. Days are handled separately, so the last
+        # slot of one day and the first slot of the next are never "back to back".
+        panelist_days = {}  # (interviewer, day) -> slots
+        student_days = {}   # volunteer -> {day -> slots}
+        for gene in chromosome:
+            day = (gene['slot'] - 1) // self.slots_per_day
+            panelist_days.setdefault((gene['interviewer_id'], day), set()).add(gene['slot'])
+            student_days.setdefault(gene['volunteer_id'], {}).setdefault(day, set()).add(gene['slot'])
+
+        # P1: each interview beyond 3 in a row for a panelist
+        P1 = 0
+        for slots in panelist_days.values():
+            run, previous = 0, None
+            for slot in sorted(slots):
+                run = run + 1 if previous is not None and slot == previous + 1 else 1
+                if run > 3:
+                    P1 += 1
+                previous = slot
+
+        # P2: no break between a student's interviews
+        # P3: more than one free slot between them
+        # P5: each extra day a student has to come
+        P2, P3, P5 = 0, 0, 0
+        for days in student_days.values():
+            P5 += len(days) - 1
+            for slots in days.values():
+                ordered = sorted(slots)
+                for a, b in zip(ordered, ordered[1:]):
+                    if b - a == 1:
+                        P2 += 1
+                    elif b - a > 2:
+                        P3 += b - a - 2
+
+        total_F = (1000 * total_H) + (20 * P1) + (10 * P2) + (5 * P3) + (100 * P4) + (15 * P5)
+        return {'total_F': total_F, 'H': total_H, 'P1': P1, 'P2': P2, 'P3': P3, 'P4': P4, 'P5': P5}
 
     def solve(self) -> Dict[str, Any]:
         """Runs the Genetic Algorithm evolutionary loop."""

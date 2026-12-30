@@ -58,7 +58,13 @@ def parse_excel():
     sheet_type = request.form.get('type', 'volunteers')
 
     try:
-        df = pd.read_excel(file) if file.filename.endswith(('.xlsx', '.xls')) else pd.read_csv(file)
+        if file.filename.endswith(('.xlsx', '.xls')):
+            book = pd.ExcelFile(file)
+            # Use the matching sheet if the workbook has one, else the first sheet
+            wanted = 'Volunteers' if sheet_type == 'volunteers' else 'Panelists'
+            df = book.parse(wanted if wanted in book.sheet_names else 0)
+        else:
+            df = pd.read_csv(file)
         if sheet_type == 'volunteers':
             data = []
             for idx, row in df.iterrows():
@@ -100,7 +106,7 @@ def run_ga():
         volunteers=volunteers,
         interviewers=interviewers,
         days=int(params.get('days', 3)),
-        slots_per_day=int(params.get('slotsPerDay', 4)),
+        slots_per_day=int(params.get('slotsPerDay', 6)),
         rooms=int(params.get('rooms', 4)),
         pop_size=int(params.get('popSize', 60)),
         max_generations=int(params.get('maxGenerations', 300)),
